@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRST SUMMER CLUB — бросок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink: #E5177E;
+    --pink-deep: #B8106A;
+    --white: #FFFFFF;
+    --spark: #FFD84D;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; height:100%;
+    background: var(--pink);
+    color: var(--white);
+    font-family:'Archivo', sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .stage{
+    display:flex; flex-direction:column; align-items:center;
+    gap: clamp(18px, 4vh, 36px);
+    padding: 24px;
+    width:100%;
+    max-width: 420px;
+  }
+  .clickable{
+    display:flex; flex-direction:column; align-items:flex-start;
+    gap: clamp(14px, 5vw, 26px);
+    cursor:pointer;
+    border-radius: 24px;
+  }
+  .clickable:focus-visible{ outline: 3px solid var(--spark); outline-offset:6px; }
+
+  .logo{ width: clamp(210px, 62vw, 300px); user-select:none; }
+  .logo svg{ width:100%; height:auto; display:block; }
+
+  .reel-wrap{
+    position:relative;
+    width: clamp(79px, 23.25vw, 112px);
+    height: clamp(79px, 23.25vw, 112px);
+  }
+  .ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    border: 3px solid var(--white);
+    /* box-shadow: 0 0 0 0 rgba(255,216,77,0); */
+    transition: box-shadow 0.4s ease, transform 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .ring.settle{
+    /* box-shadow: 0 0 0 10px rgba(255,216,77,0.18); */
+    transform: scale(1.03);
+  }
+  .mask{
+    position:absolute; inset:3px;
+    border-radius:50%;
+    overflow:hidden;
+    background: var(--pink);
+    transform: rotate(180deg); /* меняет направление прокрутки ленты на обратное */
+  }
+  .strip{ position:absolute; left:0; top:0; width:100%; will-change: transform; }
+  .logo-face{
+    position:absolute; inset:3px;
+    border-radius:50%;
+    background: var(--pink);
+    transition: opacity 0.25s ease;
+  }
+  .logo-face .dot{
+    position:absolute;
+    width:15%; height:15%;
+    border-radius:50%;
+    background: var(--white);
+    transform: translate(-50%,-50%);
+  }
+  .logo-face.hide{ opacity:0; pointer-events:none; }
+  .face{
+    position:relative; width:100%;
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(3,1fr);
+    padding: 18%;
+  }
+  .pip{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .pip::after{
+    content:''; width:62%; height:62%; border-radius:50%;
+    background: var(--white); opacity:0; transform: scale(0.6);
+  }
+  .pip.on::after{ opacity:1; transform:scale(1); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="clickable" id="clickArea" role="button" tabindex="0" aria-label="Бросить кость">
+    <div class="reel-wrap">
+      <div class="mask"><div class="strip" id="strip"></div></div>
+      <div class="ring" id="ring"></div>
+      <div class="logo-face" id="logoFace">
+        <span class="dot" style="left:50%; top:19%;"></span>
+        <span class="dot" style="left:25%; top:43%;"></span>
+        <span class="dot" style="left:75%; top:43%;"></span>
+        <span class="dot" style="left:35%; top:75%;"></span>
+        <span class="dot" style="left:66%; top:75%;"></span>
+        <span class="dot" style="left:50%; top:50%;"></span>
+      </div>
+    </div>
+
+    <div class="logo" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="140" viewBox="0 0 260 140" fill="none"><g clip-path="url(#clip0_280_395)"><path d="M156.932 40.6446H147.279V7.00027H133.992V1.13081H170.219L169.309 7.00027H156.932V40.6446ZM105.939 39.2338C102.797 37.5376 100.468 35.4914 98.9571 33.079L102.023 30.1442C103.42 31.9482 105.278 33.4451 107.586 34.6298C109.893 35.8145 112.39 36.4068 115.082 36.4068C117.58 36.4068 119.519 35.8898 120.905 34.856C122.287 33.8221 122.98 32.5513 122.98 31.0435C122.98 29.9127 122.579 28.9273 121.788 28.0819C120.992 27.2364 119.99 26.4933 118.777 25.8525C117.563 25.2117 115.917 24.4632 113.837 23.5963C111.112 22.4278 108.907 21.3777 107.223 20.4354C105.538 19.4931 104.097 18.2707 102.906 16.7683C101.714 15.266 101.118 13.4405 101.118 11.292C101.118 9.14343 101.703 7.32874 102.879 5.61637C104.049 3.904 105.75 2.54164 107.96 1.5239C110.175 0.506173 112.797 0 115.825 0C119.345 0 122.476 0.726951 125.222 2.17547C127.969 3.62399 130.081 5.40098 131.555 7.50644L128.489 10.4412C127.048 8.86342 125.385 7.63029 123.489 6.7418C121.593 5.85869 119.649 5.41713 117.639 5.41713C115.63 5.41713 113.918 5.88023 112.612 6.80103C111.307 7.72184 110.652 8.84188 110.652 10.1612C110.652 11.4804 111.345 12.6436 112.726 13.5482C114.107 14.4529 116.258 15.5244 119.172 16.7683C122.01 18.0122 124.312 19.1215 126.073 20.0962C127.833 21.0762 129.345 22.3739 130.617 23.9894C131.885 25.6048 132.519 27.5434 132.519 29.805C132.519 32.0666 131.847 34.2152 130.504 36.0406C129.16 37.8661 127.286 39.2769 124.881 40.2731C122.476 41.2693 119.725 41.7701 116.621 41.7701C112.645 41.7701 109.086 40.9247 105.945 39.2284M75.2267 21.2216C77.61 21.2216 79.5058 20.5539 80.9033 19.2184C82.3008 17.883 83.005 16.0683 83.005 13.769C83.005 11.4697 82.3062 9.66037 80.9033 8.31955C79.5058 6.98411 77.61 6.3164 75.2267 6.3164H69.9454V21.2216H75.2267ZM96.8067 40.6393H86.1304L76.6458 26.4126H69.9454V40.6393H60.2929V1.13081H76.5321C79.9012 1.13081 82.8371 1.61006 85.3342 2.56856C87.8312 3.52706 89.7542 4.92173 91.0975 6.74718C92.4408 8.57264 93.1125 10.7104 93.1125 13.1551C93.1125 15.5998 92.3758 17.8399 90.8971 19.7569C89.4183 21.6739 87.4521 23.0147 84.9929 23.7632L96.8067 40.6393ZM50.1312 40.6393H40.4787V1.13081H50.1312V40.6446V40.6393ZM34.3362 1.13081L33.4262 7.00027H13.78V19.3046H29.3367L28.4862 25.174H13.78V40.6393H4.12207V1.13081H34.3308H34.3362Z" fill="white"/><path d="M16.613 90.885C12.9025 90.885 9.59296 90.0342 6.61921 88.2734C3.65088 86.5718 1.42463 84.4717 -0.00537109 82.0324L1.2513 81.0685C2.62171 83.2817 4.67463 85.1556 7.3613 86.6903C10.0425 88.2249 13.0705 89.0165 16.3259 89.0165C18.5521 89.0165 20.4913 88.6772 22.2625 87.9395C24.0338 87.2018 25.3446 86.2379 26.3142 84.9294C27.2838 83.6209 27.7442 82.2047 27.7442 80.6162C27.7442 79.0277 27.2296 77.493 26.1463 76.3029C25.063 75.1129 23.6925 74.1436 22.1488 73.352C20.5509 72.5551 18.3788 71.6504 15.6975 70.6273C12.7888 69.4911 10.4434 68.468 8.73171 67.6172C7.02005 66.7664 5.59005 65.6894 4.39296 64.2678C3.19588 62.9055 2.56755 61.2039 2.56755 59.2169C2.56755 57.343 3.1363 55.5821 4.27921 54.0528C5.36255 52.5182 6.96046 51.3281 8.95921 50.4181C10.958 49.5673 13.2438 49.115 15.8113 49.115C18.953 49.115 21.748 49.7988 24.1475 51.102C26.5471 52.4643 28.4863 54.2252 29.9705 56.3791L28.6542 57.343C27.3434 55.469 25.5721 53.9398 23.4 52.7443C21.228 51.5543 18.8338 50.9835 16.2067 50.9835C14.1484 50.9835 12.323 51.3227 10.6709 52.0605C9.0188 52.7982 7.76213 53.8213 6.84671 55.0113C5.9313 56.2606 5.4763 57.5637 5.4763 58.9853C5.4763 60.4069 5.99088 61.6508 7.02005 62.7332C7.98963 63.8101 9.24629 64.6609 10.7305 65.3987C12.155 66.1364 14.2134 66.9872 16.8405 68.0103C19.8684 69.1465 22.2625 70.1696 24.0934 71.0743C25.9242 72.0382 27.4625 73.2336 28.7734 74.709C30.03 76.1845 30.6584 77.9991 30.6584 80.0992C30.6584 82.1993 30.03 83.9601 28.8275 85.6025C27.6305 87.2503 25.9188 88.5534 23.8009 89.4634C21.6884 90.4273 19.2888 90.8796 16.6075 90.8796" fill="white"/><path d="M56.0625 90.885C50.8084 90.885 46.7567 89.4096 43.8425 86.3995C40.9338 83.3894 39.5038 79.1892 39.5038 73.799V50.1327H42.6455V73.799C42.6455 78.5646 43.8425 82.3124 46.2421 84.9779C48.5821 87.6487 51.8917 89.0111 56.0625 89.0111C60.2334 89.0111 63.7705 87.6487 66.17 84.9779C68.5696 82.3124 69.7667 78.6238 69.7667 73.799V50.1327H71.7655V73.799C71.7655 79.1353 70.395 83.3355 67.6 86.3402C64.805 89.3504 60.9755 90.8796 56.068 90.8796" fill="white"/><path d="M86.0979 89.8619H84.0991V50.1327H86.7208L104.764 79.5338H105.051L123.034 50.1327H125.775V89.8619H122.633V55.1298H122.352L104.877 83.6209H103.967L86.3795 55.1298H86.0979V89.8619Z" fill="white"/><path d="M140.221 89.8619H138.223V50.1327H140.85L158.887 79.5338H159.174L177.158 50.1327H179.898V89.8619H176.762V55.1298H176.475L159.006 83.6209H158.091L140.503 55.1298H140.221V89.8619Z" fill="white"/><path d="M195.602 70.6812V87.8803H220.437V89.8619H192.46V50.1327H219.467L219.007 52.1197H195.602V68.6942H213.471L213.07 70.6812H195.602Z" fill="white"/><path d="M260 89.8619H256.29L245.44 74.2513H232.137V89.8619H228.995V50.1327H242.867C245.781 50.1327 248.289 50.6442 250.516 51.6081C252.682 52.6312 254.399 54.0475 255.596 55.8675C256.793 57.6822 257.422 59.7823 257.422 62.1678C257.422 63.9286 257.021 65.6302 256.279 67.2187C255.477 68.8073 254.394 70.1104 253.023 71.1927C251.593 72.2697 250.055 73.0074 248.398 73.2928L259.989 89.8673L260 89.8619ZM243.328 72.2643C246.583 72.2643 249.21 71.3543 251.209 69.4857C253.148 67.6711 254.118 65.2264 254.118 62.1624C254.118 59.0984 253.088 56.7129 251.036 54.839C248.923 53.0243 246.242 52.1143 242.873 52.1143H232.137V72.2643H243.328Z" fill="white"/><path d="M143.417 133.678C145.725 133.678 147.572 133.097 148.953 131.928C150.334 130.76 151.028 129.22 151.028 127.303C151.028 125.386 150.372 123.792 149.067 122.645C147.761 121.498 145.99 120.922 143.758 120.922H136.549V133.678H143.417ZM136.549 104.546V115.725H142.854C144.63 115.725 146.098 115.181 147.258 114.088C148.411 112.995 148.991 111.644 148.991 110.023C148.991 108.402 148.395 107.088 147.203 106.07C146.012 105.052 144.484 104.546 142.632 104.546H136.554H136.549ZM150.632 117.755C153.85 118.17 156.406 119.301 158.297 121.142C160.193 122.989 161.135 125.283 161.135 128.03C161.135 130.14 160.48 132.009 159.174 133.646C157.869 135.283 156.054 136.559 153.725 137.485C151.396 138.406 148.72 138.869 145.692 138.869H126.896V99.3554H143.878C148.384 99.3554 151.959 100.212 154.608 101.924C157.257 103.636 158.584 105.979 158.584 108.951C158.584 110.911 157.847 112.667 156.368 114.228C154.89 115.79 152.978 116.813 150.632 117.303V117.755ZM90.0142 137.938C87.2679 136.564 85.1608 134.599 83.6821 132.036C82.2033 129.478 81.4667 126.484 81.4667 123.059V99.35H91.1192V123.059C91.1192 126.673 92.0021 129.494 93.7625 131.524C95.5229 133.554 97.955 134.572 101.059 134.572C104.163 134.572 106.654 133.554 108.415 131.524C110.175 129.494 111.058 126.673 111.058 123.059V99.35H117.303V123.059C117.303 126.522 116.594 129.521 115.175 132.063C113.755 134.604 111.719 136.559 109.07 137.932C106.421 139.305 103.296 139.995 99.6992 139.995C96.1025 139.995 92.7604 139.305 90.0142 137.932M76.6404 138.864H47.2279V99.35H56.8804V132.994H77.5504L76.6404 138.869V138.864ZM12.2742 137.254C8.9971 135.428 6.42419 132.924 4.55002 129.747C2.67585 126.565 1.73877 123.022 1.73877 119.107C1.73877 115.192 2.67585 111.649 4.55002 108.466C6.42419 105.284 8.9971 102.785 12.2742 100.96C15.5459 99.1346 19.1913 98.2245 23.205 98.2245C26.7638 98.2245 30.03 98.9677 32.9984 100.454C35.9721 101.94 38.2904 103.981 39.9534 106.576L36.8875 109.511C35.3709 107.67 33.605 106.226 31.5792 105.193C29.5534 104.159 27.4409 103.642 25.2471 103.642C22.7121 103.642 20.4209 104.309 18.3788 105.645C16.3367 106.98 14.7334 108.827 13.5796 111.175C12.4259 113.528 11.8463 116.172 11.8463 119.107C11.8463 122.042 12.4313 124.734 13.6067 127.066C14.7767 129.403 16.4071 131.234 18.4871 132.569C20.5671 133.904 22.9179 134.572 25.5288 134.572C27.8363 134.572 30.0517 134.007 32.1696 132.876C34.2875 131.745 36.0859 130.167 37.5646 128.132L40.6304 131.067C36.3892 137.011 30.5771 139.984 23.1996 139.984C19.1859 139.984 15.5404 139.068 12.2688 137.248" fill="white"/></g><defs><clipPath id="clip0_280_395"><rect width="260" height="140" fill="white"/></clipPath></defs></svg>
+  </div>
+  </div>
+</div>
+
+<script>
+const PIP_LAYOUTS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+
+const strip = document.getElementById('strip');
+const ring = document.getElementById('ring');
+const clickArea = document.getElementById('clickArea');
+const logoFace = document.getElementById('logoFace');
+let firstRoll = true;
+
+function buildFace(v){
+  const face = document.createElement('div');
+  face.className='face';
+  for(let i=0;i<9;i++){
+    const pip = document.createElement('div');
+    pip.className = 'pip' + (PIP_LAYOUTS[v].includes(i) ? ' on' : '');
+    face.appendChild(pip);
+  }
+  return face;
+}
+
+let frameSize = 0;
+let currentIndex = 0;
+let builtCount = 0;
+
+function growStrip(minCount){
+  while(builtCount < minCount){
+    const v = (builtCount % 6) + 1;
+    const face = buildFace(v);
+    if(frameSize) face.style.height = frameSize + 'px';
+    strip.appendChild(face);
+    builtCount++;
+  }
+}
+
+function measure(){
+  frameSize = strip.parentElement.clientWidth;
+  document.querySelectorAll('.face').forEach(f => f.style.height = frameSize + 'px');
+  strip.style.transform = `translateY(${-currentIndex*frameSize}px)`;
+}
+window.addEventListener('resize', measure);
+growStrip(48);
+measure();
+
+let spinning = false;
+let lastValue = 1; // грань, показанная в состоянии покоя изначально
+
+const PHASE_A_MS = 500;       // фиксированная фаза «просто крутится», цель ещё не выбрана
+const PHASE_A_FRAMES = 6;     // сколько граней проматывается за эту фазу
+const PHASE_B_MS = 450;       // торможение до цели
+const PHASE_C_MS = 90;        // быстрый доворот-щелчок
+const MIN_DECEL_FRAMES = 6;   // минимум кадров во второй фазе, чтобы не дёргалось на месте
+const OVERSHOOT = 0.4;
+
+function roll(){
+  if(spinning) return;
+  spinning = true;
+  clickArea.setAttribute('aria-disabled', 'true');
+  ring.classList.remove('settle');
+
+  if(firstRoll){
+    firstRoll = false;
+    logoFace.classList.add('hide'); // больше не появляется без перезагрузки скрипта
+  }
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(reduced){
+    let target = lastValue;
+    while(target === lastValue){ target = 1 + Math.floor(Math.random()*6); }
+    const base = currentIndex + 6;
+    const rem = base % 6;
+    const targetIndex = base + ((target - 1 - rem + 6) % 6);
+    growStrip(targetIndex + 6);
+    currentIndex = targetIndex;
+    strip.style.transition = 'none';
+    strip.style.transform = `translateY(${-currentIndex*frameSize}px)`;
+    finishRoll(target);
+    return;
+  }
+
+  // Фаза А: ровно секунда постоянного вращения, никакая грань ещё не выбрана
+  const phaseAIndex = currentIndex + PHASE_A_FRAMES;
+  growStrip(phaseAIndex + MIN_DECEL_FRAMES + 12);
+  strip.style.transition = `transform ${PHASE_A_MS}ms linear`;
+  strip.style.transform = `translateY(${-phaseAIndex*frameSize}px)`;
+
+  strip.addEventListener('transitionend', function afterPhaseA(){
+    strip.removeEventListener('transitionend', afterPhaseA);
+    currentIndex = phaseAIndex;
+
+    // Только теперь выбираем случайную грань, отличную от текущей
+    let target = lastValue;
+    while(target === lastValue){ target = 1 + Math.floor(Math.random()*6); }
+
+    const base = currentIndex + MIN_DECEL_FRAMES;
+    const rem = base % 6;
+    const targetIndex = base + ((target - 1 - rem + 6) % 6);
+    growStrip(targetIndex + 6);
+
+    strip.style.transition = `transform ${PHASE_B_MS}ms cubic-bezier(.15,.75,.25,1)`;
+    strip.style.transform = `translateY(${-(targetIndex+OVERSHOOT)*frameSize}px)`;
+
+    strip.addEventListener('transitionend', function stage2(){
+      strip.removeEventListener('transitionend', stage2);
+      strip.style.transition = `transform ${PHASE_C_MS}ms cubic-bezier(.4,0,.6,1)`;
+      strip.style.transform = `translateY(${-targetIndex*frameSize}px)`;
+      strip.addEventListener('transitionend', function stage3(){
+        strip.removeEventListener('transitionend', stage3);
+        currentIndex = targetIndex;
+        finishRoll(target);
+      }, { once:true });
+    }, { once:true });
+  }, { once:true });
+}
+
+function finishRoll(value){
+  lastValue = value;
+  ring.classList.add('settle');
+  spinning = false;
+  clickArea.setAttribute('aria-disabled', 'false');
+  setTimeout(()=>ring.classList.remove('settle'), 500);
+}
+
+clickArea.addEventListener('click', roll);
+clickArea.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); roll(); } });
+</script>
+</body>
+</html>
